@@ -1,9 +1,9 @@
 import url from "url";
 // Suppress Node.js url.parse deprecation warning caused by MQTT.js v5
 if (url && typeof url.parse === "function") {
-  const originalParse = url.parse;
+  const originalParse: any = url.parse;
   // @ts-ignore
-  url.parse = function (urlString, parseQueryString, slashesDenoteHost) {
+  url.parse = function (urlString: any, parseQueryString: any, slashesDenoteHost: any) {
     const emitWarning = process.emitWarning;
     // @ts-ignore
     process.emitWarning = () => {};
