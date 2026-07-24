@@ -13,17 +13,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PC Wake Control",
-  description: "Remote PC wake-on-LAN control via ESP32 and MQTT",
+  title: "Remote PC Dashboard",
+  description: "Real-time remote PC monitoring and control",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "PC Wake",
+    title: "PC Dashboard",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050810",
+  themeColor: "#0f172a",
   width: "device-width",
   initialScale: 1,
 };
@@ -35,8 +35,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="ka"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
       <body className="min-h-full">{children}</body>
     </html>

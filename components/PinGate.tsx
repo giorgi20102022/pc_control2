@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { motion } from "framer-motion";
 
 type PinGateProps = {
   onUnlock: (pin: string) => void;
@@ -42,11 +43,13 @@ export default function PinGate({ onUnlock }: PinGateProps) {
   }
 
   return (
-    <form
-      className={`pin-gate ${shake ? "pin-gate-shake" : ""}`}
+    <motion.form
+      animate={shake ? { x: [0, -8, 8, -8, 8, 0] } : { x: 0 }}
+      transition={{ duration: 0.4 }}
+      className="flex flex-col gap-3"
       onSubmit={handleSubmit}
     >
-      <label htmlFor="pin" className="pin-label">
+      <label htmlFor="pin" className="text-xs font-medium uppercase tracking-[0.16em] text-slate-400">
         Enter PIN
       </label>
       <input
@@ -56,15 +59,19 @@ export default function PinGate({ onUnlock }: PinGateProps) {
         autoComplete="off"
         maxLength={8}
         placeholder="••••"
-        className="pin-input"
+        className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-center text-xl tracking-[0.35em] text-white outline-none transition focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20"
         value={pin}
         onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
         disabled={loading}
       />
-      <button type="submit" className="btn-unlock" disabled={loading || !pin}>
+      <button
+        type="submit"
+        disabled={loading || !pin}
+        className="rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-45"
+      >
         {loading ? "Checking..." : "Unlock"}
       </button>
-      {error ? <p className="pin-error">{error}</p> : null}
-    </form>
+      {error ? <p className="text-center text-sm text-red-400">{error}</p> : null}
+    </motion.form>
   );
 }

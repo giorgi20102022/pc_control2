@@ -1,10 +1,10 @@
-import PowerButton from "@/components/PowerButton";
+import Dashboard from "@/components/Dashboard";
+import { ToastProvider } from "@/hooks/useToast";
 
 export default function Home() {
   return (
-    <div className="app-shell">
-      <div className="grid-bg" aria-hidden="true" />
-      <PowerButton />
-    </div>
+    <ToastProvider>
+      <Dashboard />
+    </ToastProvider>
   );
 }
