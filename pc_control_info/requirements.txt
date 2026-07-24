@@ -1,0 +1,7 @@
+paho-mqtt
+psutil
+gputil
+wmi
+py-cpuinfo
+pynvml
+requests

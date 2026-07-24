@@ -201,3 +201,43 @@ export async function fetchStatusFromMqtt(): Promise<PcMetrics | null> {
     });
   });
 }
+
+export async function publishControlSignal(command: "OFF" | "RESTART" | "SLEEP" | "LOCK"): Promise<void> {
+  const topic = process.env.MQTT_CONTROL_TOPIC ?? "pc/control";
+
+  return new Promise((resolve, reject) => {
+    const client = createMqttClient();
+    let settled = false;
+
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      client.end(true);
+      if (error) {
+        console.error(`MQTT control publish error for ${command}:`, error);
+        reject(error);
+      } else {
+        console.log(`MQTT control signal "${command}" published successfully.`);
+        resolve();
+      }
+    };
+
+    const timeout = setTimeout(() => {
+      console.error(`MQTT control connection timed out after ${CONNECT_TIMEOUT_MS}ms`);
+      finish(new Error("MQTT connection timed out"));
+    }, CONNECT_TIMEOUT_MS);
+
+    client.on("connect", () => {
+      console.log(`Connected to MQTT broker. Publishing control signal "${command}" to topic "${topic}"...`);
+      client.publish(topic, command, { qos: 1 }, (err) => {
+        finish(err ?? undefined);
+      });
+    });
+
+    client.on("error", (err) => {
+      finish(err);
+    });
+  });
+}
+
