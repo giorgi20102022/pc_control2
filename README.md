@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PC Wake Control
 
-## Getting Started
+Next.js web app for remotely waking your PC via **ESP32 + MQTT (HiveMQ Cloud) + Wake-on-LAN**.
 
-First, run the development server:
+## Architecture
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+Phone / Browser
+      ↓
+Vercel (Next.js UI + API)
+      ↓
+HiveMQ Cloud MQTT
+      ↓
+ESP32 (home network)
+      ↓
+Wake-on-LAN Magic Packet
+      ↓
+PC turns on
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Cyberpunk dark UI with mobile support
+- PIN protection (verified server-side)
+- MQTT publish to `pc/wol` with payload `ON`
+- Ready for Vercel deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local Development
 
-## Learn More
+1. Copy environment variables:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cp .env.example .env.local
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Fill in `.env.local`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Description |
+|----------|-------------|
+| `MQTT_HOST` | HiveMQ broker host |
+| `MQTT_PORT` | `8883` for TLS MQTT |
+| `MQTT_USERNAME` | HiveMQ username |
+| `MQTT_PASSWORD` | HiveMQ password |
+| `MQTT_TOPIC` | `pc/wol` |
+| `MQTT_PAYLOAD` | `ON` |
+| `WAKE_PIN` | Your unlock PIN (4-8 digits) |
 
-## Deploy on Vercel
+3. Install and run:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000)
+
+## Deploy to Vercel
+
+1. Push this project to GitHub
+2. Import the repo on [vercel.com](https://vercel.com)
+3. Add the same environment variables in **Project Settings → Environment Variables**
+4. Deploy
+
+## API
+
+### `POST /api/verify`
+
+Verifies PIN before showing the control button.
+
+```json
+{ "pin": "1234" }
+```
+
+### `POST /api/wake`
+
+Verifies PIN and publishes wake signal to MQTT.
+
+```json
+{ "pin": "1234" }
+```
+
+## ESP32
+
+Your ESP32 should subscribe to topic `pc/wol` and send a Wake-on-LAN packet when it receives `ON`.
+
+## Security Notes
+
+- Never commit `.env.local` or real credentials to Git
+- Use a strong PIN and unique MQTT password
+- Consider changing the PIN regularly
