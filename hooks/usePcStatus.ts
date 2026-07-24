@@ -30,12 +30,8 @@ export function usePcStatus(refreshIntervalSec: number) {
   const fetchStatus = useCallback(async () => {
     try {
       const response = await fetch("/api/status", { cache: "no-store" });
-      if (!response.ok) {
-        setConnection("offline");
-        return;
-      }
-
       const data: PcMetrics = await response.json();
+
       setMetrics(data);
 
       const online = isOnline(data.heartbeat, HEARTBEAT_TIMEOUT_SEC);

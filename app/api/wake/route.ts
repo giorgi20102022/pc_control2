@@ -28,6 +28,7 @@ export async function POST(request: Request) {
       message: "Wake signal sent",
     });
   } catch (error) {
+    console.error("API POST /api/wake error:", error);
     const message =
       error instanceof Error ? error.message : "Failed to send wake signal";
     return NextResponse.json({ success: false, message }, { status: 500 });
